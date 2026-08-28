@@ -1,7 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   reactCompiler: true,
+  experimental: {
+    // Use the compiler API until Next.js CLI config parsing supports this build environment.
+    useTypeScriptCli: false,
+  },
 };
 
 export default nextConfig;
