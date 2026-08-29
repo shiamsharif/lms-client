@@ -19,6 +19,7 @@ export interface Lesson {
   title: string;
   content?: string | null;
   videoUrl?: string | null;
+  hasVideo?: boolean;
   position: number;
   completed?: boolean;
 }
@@ -93,6 +94,13 @@ export interface StudentProgress {
   completedLessons: number;
   totalLessons: number;
   progress: number;
+}
+
+export interface CourseLessonProgress {
+  completedLessonIds: Array<number | string>;
+  completedLessons: number;
+  totalLessons: number;
+  percentage: number;
 }
 
 export interface Paginated<T> { data: T[]; meta?: { pagination?: { page: number; pageSize: number; pageCount: number; total: number } } }

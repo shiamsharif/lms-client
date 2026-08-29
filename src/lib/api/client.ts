@@ -5,9 +5,18 @@ import { ApiError, userMessageForStatus } from "./errors";
 export interface ApiRequestOptions extends RequestInit { authenticated?: boolean; }
 
 export function getApiUrl(path: string) {
-  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-  if (!base) throw new ApiError(500, "The API URL is not configured.");
-  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  const base = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:1337/api").replace(/\/$/, "");
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+
+  if (base.endsWith("/api") && normalizedPath.startsWith("/api")) {
+    return `${base}${normalizedPath.slice(4)}`;
+  }
+
+  if (base.endsWith("/api") && !normalizedPath.startsWith("/api")) {
+    return `${base}${normalizedPath}`;
+  }
+
+  return `${base}${normalizedPath}`;
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
