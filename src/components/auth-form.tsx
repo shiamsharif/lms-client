@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import {
   loginAction,
@@ -10,6 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { roleLabel } from "@/lib/permissions";
+import { UserRole } from "@/types";
 
 const initialState: AuthActionState = {};
 export function AuthForm({
@@ -22,21 +24,58 @@ export function AuthForm({
   const action = mode === "login" ? loginAction : signupAction;
   const [state, formAction, pending] = useActionState(action, initialState);
   const signup = mode === "signup";
+  const [signupRole, setSignupRole] = useState(
+    state.fields?.role ?? UserRole.Student,
+  );
   return (
     <form action={formAction} className="space-y-5">
       {next && <input type="hidden" name="next" value={next} />}
       {signup && (
-        <div className="space-y-2">
-          <Label htmlFor="username">Full name</Label>
-          <Input
-            id="username"
-            name="username"
-            autoComplete="name"
-            required
-            defaultValue={state.fields?.username}
-            placeholder="Alex Morgan"
-          />
-        </div>
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="username">Full name</Label>
+            <Input
+              id="username"
+              name="username"
+              autoComplete="name"
+              required
+              defaultValue={state.fields?.username}
+              placeholder="Alex Morgan"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="role">Role</Label>
+            <select
+              id="role"
+              name="role"
+              required
+              value={signupRole}
+              onChange={(event) =>
+                setSignupRole(event.target.value as UserRole)
+              }
+              className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {Object.values(UserRole).map((role) => (
+                <option key={role} value={role}>
+                  {roleLabel(role)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {signupRole !== UserRole.Student && (
+            <div className="space-y-2">
+              <Label htmlFor="inviteCode">Invitation code</Label>
+              <Input
+                id="inviteCode"
+                name="inviteCode"
+                type="password"
+                autoComplete="one-time-code"
+                required
+                placeholder={`Required for ${roleLabel(signupRole)}`}
+              />
+            </div>
+          )}
+        </>
       )}
       <div className="space-y-2">
         <Label htmlFor="identifier">Email address</Label>
@@ -90,9 +129,8 @@ export function AuthForm({
         <div className="rounded-xl border bg-muted/40 p-4 text-sm">
           <p className="font-medium">Account roles</p>
           <p className="mt-1 leading-6 text-muted-foreground">
-            New accounts begin as Student. An Admin or Content Manager can
-            assign Admin, Content Manager, Instructor, or Student access from
-            Users &amp; roles.
+            Student signup is open. Admin, Content Manager, and Instructor
+            accounts require an invitation code issued by the platform.
           </p>
         </div>
       )}

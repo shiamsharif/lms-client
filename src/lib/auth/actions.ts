@@ -4,10 +4,16 @@ import { redirect } from "next/navigation";
 import { clearAuthToken, setAuthToken } from "./cookie";
 import { login, signup } from "@/lib/api/auth";
 import { getApiErrorMessage } from "@/lib/api/errors";
+import { UserRole } from "@/types";
 
 export interface AuthActionState {
   error?: string;
-  fields?: { identifier?: string; username?: string; email?: string };
+  fields?: {
+    identifier?: string;
+    username?: string;
+    email?: string;
+    role?: UserRole;
+  };
 }
 
 function safeNext(value: FormDataEntryValue | null) {
@@ -42,17 +48,38 @@ export async function signupAction(
   const username = String(formData.get("username") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!username || !email || password.length < 8)
+  const role = String(formData.get("role") ?? "") as UserRole;
+  const inviteCode = String(formData.get("inviteCode") ?? "").trim();
+  if (
+    !username ||
+    !email ||
+    password.length < 8 ||
+    !Object.values(UserRole).includes(role)
+  )
     return {
       error:
-        "Enter a name, valid email, and password of at least 8 characters.",
-      fields: { username, email },
+        "Enter a name, valid email, password of at least 8 characters, and role.",
+      fields: { username, email, role },
+    };
+  if (role !== UserRole.Student && !inviteCode)
+    return {
+      error: `An invitation code is required for ${role.toLowerCase().replaceAll("_", " ")}.`,
+      fields: { username, email, role },
     };
   try {
-    const { token } = await signup(username, email, password);
+    const { token } = await signup(
+      username,
+      email,
+      password,
+      role,
+      inviteCode,
+    );
     await setAuthToken(token);
   } catch (error) {
-    return { error: getApiErrorMessage(error), fields: { username, email } };
+    return {
+      error: getApiErrorMessage(error),
+      fields: { username, email, role },
+    };
   }
   redirect("/dashboard");
 }

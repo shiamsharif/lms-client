@@ -1,7 +1,7 @@
 import "server-only";
 import { apiRequest } from "./client";
 import { normalizeRole } from "@/lib/permissions";
-import type { User } from "@/types";
+import type { User, UserRole } from "@/types";
 
 interface StrapiRole {
   name?: string;
@@ -35,11 +35,18 @@ export async function signup(
   username: string,
   email: string,
   password: string,
+  role: UserRole,
+  inviteCode?: string,
 ) {
-  // Public registration intentionally sends no role; Strapi must assign its default Student role.
-  const response = await apiRequest<AuthResponse>("/api/auth/local/register", {
+  const response = await apiRequest<AuthResponse>("/api/app/auth/register", {
     method: "POST",
-    body: JSON.stringify({ username, email, password }),
+    body: JSON.stringify({
+      username,
+      email,
+      password,
+      role: role.toLowerCase().replaceAll("_", "-"),
+      ...(inviteCode ? { inviteCode } : {}),
+    }),
   });
   return { token: response.jwt, user: normalizeUser(response.user) };
 }
