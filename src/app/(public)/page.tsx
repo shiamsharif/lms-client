@@ -52,7 +52,7 @@ export default function HomePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/signup">Create free account</Link>
+                <Link href="/signup">Sign up</Link>
               </Button>
             </div>
           </div>

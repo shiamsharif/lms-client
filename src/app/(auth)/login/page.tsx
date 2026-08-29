@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
-export const metadata: Metadata = { title: "Log in" };
+export const metadata: Metadata = { title: "Login" };
 export default async function LoginPage({
   searchParams,
 }: {
@@ -11,7 +11,7 @@ export default async function LoginPage({
     <div className="w-full">
       <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
       <p className="mb-8 mt-2 text-muted-foreground">
-        Continue your learning journey.
+        Login to your role-based workspace.
       </p>
       <AuthForm mode="login" next={next} />
     </div>

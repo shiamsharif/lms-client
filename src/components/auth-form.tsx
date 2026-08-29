@@ -81,18 +81,28 @@ export function AuthForm({
           <LoaderCircle className="size-4 animate-spin" />
         ) : (
           <>
-            {signup ? "Create student account" : "Log in"}
+            {signup ? "Create account" : "Login"}
             <ArrowRight className="size-4" />
           </>
         )}
       </Button>
+      {signup && (
+        <div className="rounded-xl border bg-muted/40 p-4 text-sm">
+          <p className="font-medium">Account roles</p>
+          <p className="mt-1 leading-6 text-muted-foreground">
+            New accounts begin as Student. An Admin or Content Manager can
+            assign Admin, Content Manager, Instructor, or Student access from
+            Users &amp; roles.
+          </p>
+        </div>
+      )}
       <p className="text-center text-sm text-muted-foreground">
         {signup ? "Already have an account?" : "New to Northstar?"}{" "}
         <Link
           className="font-medium text-primary hover:underline"
           href={signup ? "/login" : "/signup"}
         >
-          {signup ? "Log in" : "Create an account"}
+          {signup ? "Login" : "Sign up"}
         </Link>
       </p>
     </form>

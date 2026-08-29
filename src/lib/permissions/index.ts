@@ -20,7 +20,7 @@ export const isStudent = (user?: User | null) =>
 export function roleLabel(role: UserRole) {
   return {
     [UserRole.Admin]: "Admin",
-    [UserRole.ContentManager]: "Manager",
+    [UserRole.ContentManager]: "Content manager",
     [UserRole.Instructor]: "Instructor",
     [UserRole.Student]: "Student",
   }[role];
