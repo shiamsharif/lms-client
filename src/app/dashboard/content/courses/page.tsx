@@ -6,4 +6,27 @@ import { Button } from "@/components/ui/button";
 import { getCourses } from "@/lib/api/courses";
 import { requireRole } from "@/lib/auth/session";
 import { UserRole } from "@/types";
-export default async function ContentCoursesPage(){await requireRole([UserRole.ContentManager]);const courses=await getCourses().catch(()=>[]);const basePath="/dashboard/content/courses";return <div><PageHeader title="Courses" description="Manage every course, lesson, and assessment." actions={<Button asChild><Link href={`${basePath}/new`}><Plus className="size-4"/>New course</Link></Button>}/><div className="mt-8"><CourseManager courses={courses} basePath={basePath}/></div></div>}
+export default async function ContentCoursesPage() {
+  await requireRole([UserRole.ContentManager]);
+  const courses = await getCourses().catch(() => []);
+  const basePath = "/dashboard/content/courses";
+  return (
+    <div>
+      <PageHeader
+        title="Courses"
+        description="Manage every course, lesson, and assessment."
+        actions={
+          <Button asChild>
+            <Link href={`${basePath}/new`}>
+              <Plus className="size-4" />
+              New course
+            </Link>
+          </Button>
+        }
+      />
+      <div className="mt-8">
+        <CourseManager courses={courses} basePath={basePath} />
+      </div>
+    </div>
+  );
+}

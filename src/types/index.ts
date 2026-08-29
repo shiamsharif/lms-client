@@ -48,13 +48,33 @@ export interface Enrollment {
   progress: number;
 }
 
-export interface QuizOption { id: number | string; text: string; }
-export interface QuizQuestion { id: number | string; prompt: string; options: QuizOption[]; required?: boolean; }
-export interface Quiz { id: number | string; title: string; courseId?: number | string; questions: QuizQuestion[]; }
-export interface ManagedQuiz extends Omit<Quiz, "questions"> {
-  questions: Array<Omit<QuizQuestion, "options"> & { options: Array<QuizOption & { isCorrect?: boolean }> }>;
+export interface QuizOption {
+  id: number | string;
+  text: string;
 }
-export interface QuizAnswer { questionId: number | string; optionId: number | string; }
+export interface QuizQuestion {
+  id: number | string;
+  prompt: string;
+  options: QuizOption[];
+  required?: boolean;
+}
+export interface Quiz {
+  id: number | string;
+  title: string;
+  courseId?: number | string;
+  questions: QuizQuestion[];
+}
+export interface ManagedQuiz extends Omit<Quiz, "questions"> {
+  questions: Array<
+    Omit<QuizQuestion, "options"> & {
+      options: Array<QuizOption & { isCorrect?: boolean }>;
+    }
+  >;
+}
+export interface QuizAnswer {
+  questionId: number | string;
+  optionId: number | string;
+}
 export interface QuizResult {
   id: number | string;
   quizTitle: string;
@@ -103,4 +123,14 @@ export interface CourseLessonProgress {
   percentage: number;
 }
 
-export interface Paginated<T> { data: T[]; meta?: { pagination?: { page: number; pageSize: number; pageCount: number; total: number } } }
+export interface Paginated<T> {
+  data: T[];
+  meta?: {
+    pagination?: {
+      page: number;
+      pageSize: number;
+      pageCount: number;
+      total: number;
+    };
+  };
+}

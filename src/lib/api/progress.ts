@@ -11,11 +11,16 @@ interface ApiStudentProgress {
   percentage: number;
 }
 
-async function getCourseStudentProgress(course: Pick<Course, "id" | "title">): Promise<StudentProgress[]> {
+async function getCourseStudentProgress(
+  course: Pick<Course, "id" | "title">,
+): Promise<StudentProgress[]> {
   const rows = unwrapList<ApiStudentProgress>(
-    await apiRequest(`/api/courses/${encodeURIComponent(String(course.id))}/students/progress`, { authenticated: true }),
+    await apiRequest(
+      `/api/courses/${encodeURIComponent(String(course.id))}/students/progress`,
+      { authenticated: true },
+    ),
   );
-  return rows.map(row => ({
+  return rows.map((row) => ({
     id: `${course.id}-${row.student.id}`,
     student: { ...row.student, email: row.student.email ?? "" },
     course: { id: course.id, title: course.title },
@@ -25,19 +30,30 @@ async function getCourseStudentProgress(course: Pick<Course, "id" | "title">): P
   }));
 }
 
-export async function getProgress(courseId?: string): Promise<StudentProgress[]> {
+export async function getProgress(
+  courseId?: string,
+): Promise<StudentProgress[]> {
   if (courseId) {
-    const course = unwrapOne<Course>(await apiRequest(`/api/courses/${encodeURIComponent(courseId)}`));
+    const course = unwrapOne<Course>(
+      await apiRequest(`/api/courses/${encodeURIComponent(courseId)}`),
+    );
     return getCourseStudentProgress(course);
   }
   const courses = await getCourses();
-  const records = await Promise.all(courses.map(course => getCourseStudentProgress(course).catch(() => [])));
+  const records = await Promise.all(
+    courses.map((course) => getCourseStudentProgress(course).catch(() => [])),
+  );
   return records.flat();
 }
 
-export async function getMyCourseProgress(courseId: string): Promise<CourseLessonProgress | null> {
+export async function getMyCourseProgress(
+  courseId: string,
+): Promise<CourseLessonProgress | null> {
   const progress = unwrapList<CourseLessonProgress>(
-    await apiRequest(`/api/me/courses/${encodeURIComponent(courseId)}/progress`, { authenticated: true }),
+    await apiRequest(
+      `/api/me/courses/${encodeURIComponent(courseId)}/progress`,
+      { authenticated: true },
+    ),
   );
   return progress[0] ?? null;
 }

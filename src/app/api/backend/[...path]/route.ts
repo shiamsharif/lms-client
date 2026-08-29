@@ -4,12 +4,20 @@ import { getApiUrl } from "@/lib/api/client";
 
 const METHODS_WITH_BODY = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+async function proxy(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> },
+) {
   const token = await getAuthToken();
-  if (!token) return Response.json({ error: "Authentication required" }, { status: 401 });
+  if (!token)
+    return Response.json({ error: "Authentication required" }, { status: 401 });
   const { path } = await params;
-  const target = new URL(getApiUrl(`/api/${path.map(encodeURIComponent).join("/")}`));
-  request.nextUrl.searchParams.forEach((value, key) => target.searchParams.append(key, value));
+  const target = new URL(
+    getApiUrl(`/api/${path.map(encodeURIComponent).join("/")}`),
+  );
+  request.nextUrl.searchParams.forEach((value, key) =>
+    target.searchParams.append(key, value),
+  );
   const headers = new Headers();
   headers.set("Authorization", `Bearer ${token}`);
   headers.set("Accept", "application/json");
@@ -19,12 +27,23 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     const response = await fetch(target, {
       method: request.method,
       headers,
-      body: METHODS_WITH_BODY.has(request.method) ? await request.arrayBuffer() : undefined,
+      body: METHODS_WITH_BODY.has(request.method)
+        ? await request.arrayBuffer()
+        : undefined,
       cache: "no-store",
     });
-    return new Response(response.body, { status: response.status, headers: { "Content-Type": response.headers.get("content-type") ?? "application/json" } });
+    return new Response(response.body, {
+      status: response.status,
+      headers: {
+        "Content-Type":
+          response.headers.get("content-type") ?? "application/json",
+      },
+    });
   } catch {
-    return Response.json({ error: "Upstream service unavailable" }, { status: 502 });
+    return Response.json(
+      { error: "Upstream service unavailable" },
+      { status: 502 },
+    );
   }
 }
 
