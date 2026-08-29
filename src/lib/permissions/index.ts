@@ -4,7 +4,8 @@ const hasRole = (user: User | null | undefined, roles: UserRole[]) =>
   !!user && roles.includes(user.role);
 
 export const isAdmin = (user?: User | null) => hasRole(user, [UserRole.Admin]);
-export const canManageUsers = (user?: User | null) => isAdmin(user);
+export const canManageUsers = (user?: User | null) =>
+  hasRole(user, [UserRole.Admin, UserRole.ContentManager]);
 export const canManageCourses = (user?: User | null) =>
   hasRole(user, [UserRole.Admin, UserRole.ContentManager, UserRole.Instructor]);
 export const canManageAllCourses = (user?: User | null) =>
@@ -19,7 +20,7 @@ export const isStudent = (user?: User | null) =>
 export function roleLabel(role: UserRole) {
   return {
     [UserRole.Admin]: "Admin",
-    [UserRole.ContentManager]: "Content manager",
+    [UserRole.ContentManager]: "Manager",
     [UserRole.Instructor]: "Instructor",
     [UserRole.Student]: "Student",
   }[role];
@@ -27,6 +28,7 @@ export function roleLabel(role: UserRole) {
 
 export function normalizeRole(value?: string | null): UserRole {
   const normalized = value?.trim().toUpperCase().replace(/[ -]+/g, "_");
+  if (normalized === "MANAGER") return UserRole.ContentManager;
   return Object.values(UserRole).includes(normalized as UserRole)
     ? (normalized as UserRole)
     : UserRole.Student;
