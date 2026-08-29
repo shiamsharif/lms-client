@@ -6,8 +6,8 @@ import type { Course, Enrollment, Lesson } from "@/types";
 const courseQuery = "populate[instructor]=*&populate[lessons][sort]=position:asc";
 
 export async function getCourses({ own = false } = {}): Promise<Course[]> {
-  const filter = own ? "&filters[instructor][id][$eq]=me" : "";
-  return unwrapList<Course>(await apiRequest(`/api/courses?${courseQuery}${filter}`, { authenticated: own }));
+  const path = own ? "/api/management/courses" : `/api/courses?${courseQuery}`;
+  return unwrapList<Course>(await apiRequest(path, { authenticated: own }));
 }
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   const courses = await getCourses();
